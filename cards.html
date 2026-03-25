@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Linha do Tempo.</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&family=Finger+Paint&display=swap" rel="stylesheet">
+
+<style>
+:root{
+    --bg:#0d0f14;
+    --card:#141821;
+    --accent:#7c3aed;
+    --accent2:#22d3ee;
+    --text:#e5e7eb;
+    --locked:#444;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+html {
+    height: 100%;
+}
+body{
+    font-family:'Montserrat', sans-serif;
+    background: radial-gradient(circle at top, #111827, #020617);
+    color:var(--text);
+    overflow-x:hidden;
+    overflow-y:hidden;
+    height:100%;
+    cursor:crosshair;
+    padding-bottom:30px;
+}
+
+/* TITULO */
+h1{
+    text-align:center;
+    margin:40px 0;
+    font-size:2.5rem;
+    letter-spacing:2px;
+}
+
+/* TIMELINE */
+.timeline{
+    position:relative;
+    max-width:900px;
+    margin:50px auto;
+    padding:20px;
+    padding-bottom:120px;
+}
+
+.timeline::before{
+    content:'';
+    position:absolute;
+    left:50%;
+    top:0;
+    width:4px;
+    height:100%;
+    background:linear-gradient(var(--accent), var(--accent2));
+    transform:translateX(-50%);
+}
+
+/* ITEM */
+.item{
+    position:relative;
+    width:50%;
+    padding:20px;
+    opacity:0;
+    transform:translateY(40px);
+    animation:fadeIn 1s forwards;
+}
+
+.item:nth-child(odd){
+    left:0;
+    text-align:right;
+}
+
+.item:nth-child(even){
+    left:50%;
+}
+
+/* PONTO */
+.dot{
+    position:absolute;
+    top:30px;
+    width:18px;
+    height:18px;
+    border-radius:50%;
+    background:var(--accent);
+    box-shadow:0 0 10px var(--accent);
+}
+
+.item:nth-child(odd) .dot{
+    right:-9px;
+}
+.item:nth-child(even) .dot{
+    left:-9px;
+}
+
+/* CARD */
+.card{
+    background:var(--card);
+    border:2px dashed var(--accent);
+    border-radius:15px;
+    padding:20px;
+    backdrop-filter: blur(10px);
+    transition:0.4s;
+}
+
+.card h2{
+    margin-bottom:12px; /* aumenta o espaço */
+}
+
+.card p{
+    margin-top:6px;
+    line-height:1.5; /* melhora leitura */
+}
+
+.card.locked{
+    border-color:var(--locked);
+    opacity:0.6;
+}
+
+.card:hover{
+    transform:scale(1.03);
+    box-shadow:0 0 20px rgba(124,58,237,0.5);
+}
+
+/* TEXTOS */
+.card h2, .card p{
+    font-family:'Finger Paint', cursive;
+}
+
+.card h2{
+    margin-bottom:10px;
+}
+
+.hidden{
+    filter: blur(8px);
+    user-select:none;
+}
+
+/* ANIMAÇÃO */
+@keyframes fadeIn{
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+/* GLOW BG */
+body::after{
+    content:'';
+    position:fixed;
+    width:300px;
+    height:300px;
+    background:var(--accent);
+    filter:blur(120px);
+    top:-100px;
+    left:-100px;
+    opacity:0.2;
+}
+
+/* RESPONSIVO */
+@media(max-width:768px){
+
+    h1{
+        font-size:1.8rem;
+        margin:30px 10px;
+    }
+
+    p{
+        font-size:16px !important;
+        margin-top:-20px !important;
+        padding:0 15px;
+    }
+
+    .timeline{
+        padding:10px;
+    }
+
+    .timeline::before{
+        left:30px;
+    }
+
+    .item{
+        width:100%;
+        left:0 !important;
+        text-align:left;
+        padding:15px 15px 15px 50px;
+    }
+
+    .dot{
+        left:12px !important;
+        right:auto !important;
+        width:14px;
+        height:14px;
+    }
+
+    .card{
+        padding:15px;
+        border-radius:12px;
+    }
+
+    .card h2{
+        font-size:1.1rem;
+    }
+
+    .card p{
+        font-size:0.95rem;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<h1 style="letter-spacing: 4px;">💜 Linha dos Spoilers. 💜</h1>
+<p style="text-align: center; margin-top: -35px; font-size: 20px">Eu me pergunto o que tem por trás dessas cartas. - Hazze</p>
+
+<div class="timeline" id="timeline"></div>
+
+<script>
+const debug = false;
+
+// Datas + spoilers
+const events = [
+    {date:"2026-03-28", text:"Você sempre me encanta, não importa a situação."},
+    {date:"2026-04-02", text:"Ter te conhecido foi uma das melhores coisas que já aconteceram na minha vida."},
+    {date:"2026-04-05", text:"O seu jeito... o seu carinho... o jeito que você me conforta... tudo isso é único."},
+    {date:"2026-04-07", text:"Daqui alguns dias é seu aniversário, então feliz aniversário, princesinha. <3"}
+];
+
+// Data atual
+const today = new Date();
+
+// Função pra verificar se desbloqueia
+function isUnlocked(eventDate){
+    if(debug) return true;
+
+    const d = new Date(eventDate + "T00:00:00");
+    return today >= d;
+}
+
+// Criar timeline
+const container = document.getElementById("timeline");
+
+events.forEach((ev, i)=>{
+    const unlocked = isUnlocked(ev.date);
+
+    const item = document.createElement("div");
+    item.className = "item";
+    item.style.animationDelay = (i * 0.3) + "s";
+
+    const card = document.createElement("div");
+    card.className = "card " + (unlocked ? "" : "locked");
+
+    const title = document.createElement("h2");
+    title.innerText = new Date(ev.date + "T00:00:00")
+    .toLocaleDateString("pt-BR");
+
+    const text = document.createElement("p");
+    text.innerText = unlocked ? ev.text : "🔒 Bloqueado até essa data...";
+    if(!unlocked) text.classList.add("hidden");
+
+    card.appendChild(title);
+    card.appendChild(text);
+
+    const dot = document.createElement("div");
+    dot.className = "dot";
+
+    item.appendChild(card);
+    item.appendChild(dot);
+
+    container.appendChild(item);
+});
+</script>
+
+</body>
+</html>
