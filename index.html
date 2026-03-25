@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sarah's Birthday</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Finger+Paint&family=Handlee&display=swap" rel="stylesheet">
+<link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet">
+
+<style>
+
+:root{
+--bg1:#ffd1ec;
+--bg2:#ff9ad5;
+--card:#ffffff;
+--text:#333;
+--accent:#ff4fa3;
+--accentdark:#99225b;
+}
+
+body.locked {
+  filter: blur(8px);
+  pointer-events: none; /* opcional: evita clicar em coisas atrás do blur */
+  transition: filter 0.3s;
+}
+
+body.dark{
+--bg1:#121212;
+--bg2:#1e1e1e;
+--card:#1f1f1f;
+--text:#f1f1f1;
+--accent:#ff7ac4;
+}
+
+*{box-sizing:border-box}
+
+body{
+margin:0;
+font-family:'Handlee', cursive;
+background:linear-gradient(135deg,var(--bg1),var(--bg2));
+color:var(--text);
+overflow-x:hidden;
+opacity: 0;
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+z-index:-2;
+}
+
+.wrapper{
+min-height:100vh;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+padding:20px;
+text-align:center;
+}
+
+h1{
+font-family:'Finger Paint', cursive;
+font-size:clamp(42px,6vw,70px);
+margin:0;
+color:var(--accent);
+-webkit-text-stroke:2px #00000022;
+}
+
+.subtitle{
+font-size:clamp(18px,2.5vw,24px);
+max-width:600px;
+margin-top:10px;
+}
+
+.card{
+margin-top:35px;
+background:var(--card);
+padding:30px;
+border-radius:20px;
+max-width:650px;
+box-shadow:0 8px 30px rgba(0,0,0,0.25);
+position:relative;
+transition:opacity .6s, transform .6s;
+}
+
+.fadeOut{
+opacity:0;
+transform:scale(.95);
+pointer-events:none;
+}
+
+button{
+padding:14px 26px;
+border:none;
+border-radius:14px;
+cursor:pointer;
+background:var(--accent);
+color:white;
+font-size:20px;
+font-family:'Handlee';
+box-shadow:0 4px 15px rgba(0,0,0,0.25);
+transition:0.25s;
+margin-top:20px;
+}
+
+button:hover{transform:scale(1.07)}
+
+.controls{
+position:fixed;
+top:15px;
+right:15px;
+display:flex;
+gap:10px;
+z-index:5;
+}
+
+.toggle{
+background:var(--card);
+color:var(--text);
+padding:10px 14px;
+border-radius:12px;
+font-size:16px;
+}
+
+.unlockText{
+margin-top:15px;
+font-size:24px;
+display:none;
+color:var(--accent);
+animation:pop .6s ease;
+}
+
+@keyframes pop{
+0%{transform:scale(.6);opacity:0}
+100%{transform:scale(1);opacity:1}
+}
+
+.message{
+display:none;
+margin-top:20px;
+line-height:1.8;
+font-size:20px;
+animation:fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+0%{opacity:0;transform:translateY(15px)}
+100%{opacity:1;transform:translateY(0)}
+}
+
+.key{
+font-size:70px;
+cursor:pointer;
+transition:0.2s;
+user-select:none;
+}
+
+.key:hover{transform:scale(1.2) rotate(10deg)}
+
+.hearts{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+pointer-events:none;
+overflow:hidden;
+z-index:0;
+}
+
+.heart{
+position:absolute;
+bottom:-40px;
+font-size:22px;
+animation:float linear forwards;
+}
+
+@keyframes float{
+0%{transform:translateY(0);opacity:1}
+100%{transform:translateY(-120vh);opacity:0}
+}
+
+.popup{
+position:fixed;
+bottom:30px;
+left:50%;
+transform:translateX(-50%);
+background:var(--card);
+padding:18px 24px;
+border-radius:14px;
+box-shadow:0 6px 20px rgba(0,0,0,0.25);
+display:none;
+max-width:90%;
+}
+
+.modalBg{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.5);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:20;
+}
+
+.modal{
+background:var(--card);
+padding:30px;
+border-radius:18px;
+max-width:400px;
+width:90%;
+text-align:center;
+box-shadow:0 10px 40px rgba(0,0,0,0.3);
+}
+
+input{
+margin-top:15px;
+padding:10px;
+width:100%;
+border-radius:10px;
+border:1px solid #ccc;
+font-family:'Handlee';
+font-size:20px;
+}
+
+.error{
+color:#ff3b6b;
+margin-top:10px;
+display:none;
+}
+
+.stars{
+margin-top:25px;
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px;
+}
+
+.star{
+font-size:28px;
+cursor:pointer;
+transition:0.25s;
+}
+
+.star:hover{transform:scale(1.4)}
+
+/* BLOQUEIO */
+
+.lockModal{
+position:fixed;
+inset:0;
+display:none;
+align-items:center;
+justify-content:center;
+background:rgba(0,0,0,0.45);
+backdrop-filter:blur(30px);
+z-index:999;
+}
+
+.lockBox{
+  width:min(90vw,700px);
+  padding:60px;
+  background:rgba(240, 146, 191,0.75);
+  border-radius:30px;
+  text-align:center;
+
+  /* UIStroke neon */
+  border:2px solid var(--accent);  /* contorno principal */
+  box-shadow:
+  0 0 2px var(--accentdark),
+  0 0 5px var(--accentdark),
+  0 0 7px var(--accentdark);
+
+  backdrop-filter:blur(25px);
+  animation: lockBoxAnim linear 0.2s
+}
+
+@keyframes lockBoxAnim {
+  0%{opacity:0.5}
+  100%{opacity:1}
+}
+
+.countdown{
+font-size:34px;
+margin-top:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<canvas id="starfield"></canvas>
+
+<div id="lockModal" class="lockModal">
+<div class="lockBox">
+<h2 style="color:white;">🔒 Ainda não. 🔒</h2>
+<p style="font-size: 20px; margin-top: -10px; color:white;">Este presente só pode ser aberto em</p>
+<h3 style="font-size: 28px; margin-top: -15px; color:white;">09 de Abril de 2026.</h3>
+<p style="font-size: 23px; margin-top: -20px; color:white;">e faltam...</p>
+
+<div class="countdown" style="margin-top:-15px; font-size:36px; color:white;">
+  <span id="days">0</span>d
+  <span id="hours">0</span>h
+  <span id="minutes">0</span>m
+  <span id="seconds">0</span>s
+</div>
+
+<p style="font-size: 23px; margin-top: -2px; color:white;">para poder desbloquear o presente.</p>
+<footer style="font-size: 15px; color:white;">Feito por Alex!</footer>
+</div>
+</div>
+
+<div class="controls">
+<button class="toggle" onclick="toggleDark()">🌙</button>
+</div>
+
+<div class="wrapper">
+
+<h1>Feliz Aniversário, Sarah! 🎂</h1>
+<h2 style="margin-top:-5px">Feito por Alex.</h2>
+
+<p class="subtitle" style="font-size:24px;margin-top:70px">
+Para abrir a carta secreta, encontre a chave.
+</p>
+
+<div class="card" id="card">
+
+<div class="key" onclick="openQuestion()">🔑</div>
+
+<p style="font-size:24px;">
+Psst! Experimenta clicar nas estrelas também!
+</p>
+
+<div class="unlockText" id="unlockText">
+✨ Você desbloqueou a carta! ✨
+</div>
+
+<button id="openBtn" onclick="revealMessage()" style="display:none">
+Abrir carta 💌
+</button>
+
+<div class="message" id="message">
+Sarah, meu amor...<br>
+Desde que você entrou na minha vida, tudo ficou mais bonito.<br>
+Eu passei a gostar do mundo novamente, e por causa de você, o mundo não parece tão quebrado como eu pensava que era.<br>
+Seu sorriso, sua personalidade, sua voz... tudo em você é especial, e eu adoro isso em você. Eu espero que seu aniversário seja incrível, porque você merece um universo inteiro de coisas boas.<br>
+Eu sou muito grato mesmo por ter te conhecido e por ter conseguido entrar na sua vida, você não sabe o quão bom isso é pra mim. Ter te conhecido foi basicamente uma nova conquista rara na minha vida, é como ter zerado a minha vida. De verdade, valeu muito a pena ter aceitado jogar com você, meu amor.<br>
+Até hoje, eu guardei todas as suas lágrimas e todas as suas notas com todo o meu carinho, e sempre vou guardar, porquê você merece, e você é incrível, meu amor.<br>
+Talvez eu não seja o melhor namorado do mundo, mas eu te amo, e é isso o que importa, e eu sempre vou te amar, sempre, não importa o que aconteça, eu sempre te amarei, Sarah.<br><br>
+Obrigado por existir e por ter entrado na minha vida, amor. ❤️<br>
+Eu te amo muito.<br>
+Com amor,<br>
+Alex.<br>
+</div>
+<div class="stars">
+
+<span class="star" onclick="showNote('Você é a melhor parte dos meus dias.', event)">⭐</span>
+<span class="star" onclick="showNote('Seu sorriso é meu lugar favorito.', event)">⭐</span>
+<span class="star" onclick="showNote('Eu amo cada momento com você.', event)">⭐</span>
+<span class="star" onclick="showNote('Você faz o mundo parecer mais leve.', event)">⭐</span>
+<span class="star" onclick="showNote('Nunca esqueça o quanto você é incrível.', event)">⭐</span>
+
+</div>
+
+</div>
+</div>
+
+<div class="modalBg" id="modalBg">
+<div class="modal">
+
+<h2>Pergunta importante 👀</h2>
+
+<p>Quem é sua pessoa favorita?</p>
+
+<input id="answer">
+
+<button onclick="checkAnswer()">Responder</button>
+
+<div class="error" id="error">
+Hmm… tenta de novo. Não é meu apelido!
+</div>
+
+</div>
+</div>
+
+<div class="popup" id="popup"></div>
+<div class="hearts" id="hearts"></div>
+
+<script>
+
+const debug = false;
+const releaseDate = new Date("2026-04-09T00:00:00");
+
+function checkRelease() {
+    const now = new Date();
+
+    if (!debug && now < releaseDate) {
+        document.getElementById("lockModal").style.display = "flex";
+    }
+
+    document.body.style.opacity = "1";
+
+    if (!debug && now < releaseDate) {
+        startCountdown();
+    }
+}
+
+window.onload = checkRelease;
+
+window.onload = checkRelease;
+
+/* COUNTDOWN */
+
+function startCountdown(){
+
+function update(){
+
+const now = new Date();
+const diff = releaseDate - now;
+
+const days=Math.floor(diff/(1000*60*60*24));
+const hours=Math.floor((diff/(1000*60*60))%24);
+const minutes=Math.floor((diff/1000/60)%60);
+const seconds=Math.floor((diff/1000)%60);
+
+document.getElementById("days").textContent=days;
+document.getElementById("hours").textContent=hours;
+document.getElementById("minutes").textContent=minutes;
+document.getElementById("seconds").textContent=seconds;
+
+}
+
+update();
+setInterval(update,1000);
+
+}
+
+/* STARFIELD */
+
+const canvas=document.getElementById("starfield");
+const ctx=canvas.getContext("2d");
+
+canvas.width=window.innerWidth;
+canvas.height=window.innerHeight;
+
+let stars=[];
+
+for(let i=0;i<300;i++){
+
+stars.push({
+x:Math.random()*canvas.width,
+y:Math.random()*canvas.height,
+size:Math.random()*2,
+speed:Math.random()*0.3
+});
+
+}
+
+function drawStars(){
+
+ctx.clearRect(0,0,canvas.width,canvas.height);
+
+ctx.fillStyle="white";
+
+stars.forEach(s=>{
+
+ctx.beginPath();
+ctx.arc(s.x,s.y,s.size,0,Math.PI*2);
+ctx.fill();
+
+s.y+=s.speed;
+
+if(s.y>canvas.height){
+s.y=0;
+s.x=Math.random()*canvas.width;
+}
+
+});
+
+requestAnimationFrame(drawStars);
+
+}
+
+drawStars();
+
+function openQuestion() {
+    document.getElementById('modalBg').style.display = 'flex';
+}
+
+function explodeConfetti() {
+    for (let i = 0; i < 120; i++) {
+        const conf = document.createElement('div');
+        conf.className = 'confetti';
+
+        const colors = ['#ff4fa3', '#ffd166', '#7cf2ff', '#ffffff', '#ff7ac4'];
+        conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.animationDuration = (3 + Math.random() * 3) + 's';
+
+        document.body.appendChild(conf);
+
+        setTimeout(() => conf.remove(), 6000);
+    }
+}
+
+function checkAnswer() {
+    let value = document.getElementById('answer').value.toLowerCase().trim();
+
+    if (value === 'alex') {
+        document.getElementById('modalBg').style.display = 'none';
+
+        const unlock = document.getElementById('unlockText');
+        unlock.style.display = 'block';
+
+        const btn = document.getElementById('openBtn');
+        btn.style.display = 'inline-block';
+
+        explodeConfetti();
+    } else {
+        document.getElementById('error').style.display = 'block';
+    }
+}
+
+function revealMessage() {
+    const message = document.getElementById('message');
+    const card = document.getElementById('card');
+
+    explodeConfetti();
+
+    setTimeout(() => {
+        message.style.display = 'block';
+        message.scrollIntoView({ behavior: 'smooth' });
+    }, 300);
+}
+
+function toggleDark() {
+    document.body.classList.toggle('dark');
+}
+
+function showNote(text, event) {
+    const popup = document.createElement("div");
+    popup.className = "popup";
+    popup.innerText = text;
+    document.body.appendChild(popup);
+
+    setTimeout(() => popup.remove(), 2500);
+
+    event.target.classList.add("active");
+}
+
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerText = '❤️';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.fontSize = (20 + Math.random() * 25) + 'px';
+    heart.style.animationDuration = (4 + Math.random() * 4) + 's';
+
+    const hearts = document.getElementById('hearts');
+    hearts.appendChild(heart);
+
+    setTimeout(() => heart.remove(), 8000);
+}
+
+setInterval(createHeart, 450);
+
+</script>
+
+</body>
+</html>
